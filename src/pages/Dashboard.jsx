@@ -37,7 +37,6 @@ const Dashboard = () => {
         
         // Google Services Usage: Track Analytics Event
         trackEvent('session_start', { uid: user.uid });
-        logActivity(user.uid, 'app_open');
 
         const cloudProgress = await loadProgress(user.uid);
         if (cloudProgress) {
@@ -62,7 +61,7 @@ const Dashboard = () => {
   useEffect(() => {
     if (isInitializing || !userId) return;
 
-    const persistProgress = async () => {
+    const timeoutId = setTimeout(async () => {
       if (activeTopic === 'flashcards') return;
 
       setSaveStatus('saving');
@@ -88,9 +87,9 @@ const Dashboard = () => {
         setError("Progress failed to sync to cloud.");
         setTimeout(() => setError(null), 3000);
       }
-    };
+    }, 1000);
 
-    persistProgress();
+    return () => clearTimeout(timeoutId);
   }, [activeTopic, currentStepIndex, completedItems, userId, isInitializing]);
 
   const handleTopicChange = useCallback((topic) => {
@@ -140,23 +139,20 @@ const Dashboard = () => {
 
   const handleToggleItem = useCallback((itemKey) => {
     setCompletedItems(prev => {
-      const newState = { ...prev, [itemKey]: !prev[itemKey] };
-      // Google Services Usage: Log Step Completion
-      if (userId && !prev[itemKey]) {
-        logActivity(userId, 'item_complete', { itemKey });
-        trackEvent('step_completion', { step_id: itemKey });
-      }
-      return newState;
+      const isCompleting = !prev[itemKey];
+      return { ...prev, [itemKey]: isCompleting };
     });
-  }, [userId]);
+
+    trackEvent('step_interaction', { step_id: itemKey });
+  }, []);
 
   const handleNextStep = useCallback(() => {
     if (currentStepIndex < mockSteps[activeTopic]?.length - 1) {
       const nextIndex = currentStepIndex + 1;
       setCurrentStepIndex(nextIndex);
-      if (userId) logActivity(userId, 'next_step', { topic: activeTopic, step: nextIndex });
+      trackEvent('next_step', { topic: activeTopic, step: nextIndex });
     }
-  }, [currentStepIndex, activeTopic, userId]);
+  }, [currentStepIndex, activeTopic]);
 
   const handlePrevStep = useCallback(() => {
     if (currentStepIndex > 0) {
@@ -168,7 +164,7 @@ const Dashboard = () => {
     return (
       <div className="loading-screen" role="alert" aria-busy="true">
         <div className="loader"></div>
-        <p>Loading your progress...</p>
+        <p className="loading-text">Loading your progress...</p>
       </div>
     );
   }

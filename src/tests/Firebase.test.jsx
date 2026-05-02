@@ -42,7 +42,7 @@ describe('Firebase Service Layer', () => {
     );
   });
 
-  it('saveProgress should include totalStepsCompleted and lastActiveAt', async () => {
+  it('saveProgress should include deep metadata fields', async () => {
     const userId = 'test-user-123';
     const data = {
       activeTopic: 'register',
@@ -55,7 +55,10 @@ describe('Firebase Service Layer', () => {
     expect(firestore.setDoc).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({
-        ...data,
+        activeTopic: 'register',
+        currentStepIndex: 0,
+        completedSteps: ['item-1', 'item-2'],
+        lastVisitedStep: 'register-0',
         totalStepsCompleted: 2,
         lastActiveAt: 'mock-timestamp'
       }),

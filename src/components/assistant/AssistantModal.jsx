@@ -20,13 +20,16 @@ const AssistantModal = ({ userId }) => {
   useEffect(() => {
     if (isOpen) {
       scrollToBottom();
-      // Google Services Usage: Track Assistant Open
-      if (userId) {
-        trackEvent('open_assistant');
-        logActivity(userId, 'assistant_open');
-      }
     }
-  }, [messages, isTyping, isOpen, userId]);
+  }, [messages, isTyping, isOpen]);
+
+  // Google Services Usage: Track Assistant Open only once
+  useEffect(() => {
+    if (isOpen && userId) {
+      trackEvent('open_assistant');
+      logActivity(userId, 'assistant_open');
+    }
+  }, [isOpen, userId]);
 
   const handleSend = (e) => {
     e.preventDefault();

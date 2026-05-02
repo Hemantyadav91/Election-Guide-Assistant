@@ -1,15 +1,19 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow users to read and write only their own progress
+    // Support both collections for backward compatibility and requested standard
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
     match /userProgress/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
     
-    // Allow users to create logs if authenticated
+    // Logs collection: Write-only for authenticated users
     match /activityLogs/{logId} {
       allow create: if request.auth != null;
-      allow read: if false; // Only admins should read logs via console
+      allow read, update, delete: if false;
     }
   }
 }

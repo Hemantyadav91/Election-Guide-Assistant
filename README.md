@@ -10,6 +10,7 @@ This application provides a comprehensive, user-friendly journey through the dem
 - **Interactive Election Flow**: Step-by-step guidance from Registration to Results.
 - **AI Assistant**: Real-time Q&A interface (Sahayak AI) for instant query resolution.
 - **Progress Persistence**: State synchronization across sessions using Firebase.
+- **Observability**: Integrated Firebase Analytics for tracking engagement and user behavior.
 - **Accessible UI**: Built with a focus on inclusion and modern design principles.
 
 ## 🛠 Tech Stack

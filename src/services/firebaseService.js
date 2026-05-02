@@ -2,41 +2,51 @@ import { db } from "../firebase";
 import { doc, setDoc, getDoc, serverTimestamp, collection, addDoc } from "firebase/firestore";
 
 /**
- * Saves user progress to Firestore.
- * Ensures that sensitive data is validated before persistence.
+ * Saves user progress to Firestore with strict validation.
  * 
  * @param {string} userId - The unique Firebase user ID
- * @param {Object} progressData - The state data
+ * @param {Object} progressData - The state data (activeTopic, currentStepIndex, completedItems)
  */
 export const saveProgress = async (userId, progressData) => {
-  if (!userId || !progressData) return;
-  
+  // 1. Strict Client-Side Validation
+  if (!userId) throw new Error("Authentication required to save progress");
+  if (!progressData || typeof progressData !== 'object') {
+    throw new Error("Invalid progress data structure");
+  }
+
   try {
     const userDocRef = doc(db, "userProgress", userId);
     
-    // Calculate total completed items across all steps
-    const totalStepsCompleted = Object.values(progressData.completedItems || {}).filter(Boolean).length;
+    // 2. Data Transformation for Analytics & Depth
+    const completedItems = progressData.completedItems || {};
+    const completedStepsList = Object.keys(completedItems).filter(key => completedItems[key]);
+    const totalStepsCompleted = completedStepsList.length;
 
-    await setDoc(userDocRef, {
-      ...progressData,
+    const payload = {
+      activeTopic: progressData.activeTopic || 'register',
+      currentStepIndex: progressData.currentStepIndex || 0,
+      completedItems: completedItems,
+      completedSteps: completedStepsList, // Array of completed item IDs
+      lastVisitedStep: `${progressData.activeTopic}-${progressData.currentStepIndex}`,
       totalStepsCompleted,
       lastActiveAt: serverTimestamp(),
       updatedAt: serverTimestamp()
-    }, { merge: true });
+    };
+
+    // 3. Atomic write to Firestore
+    await setDoc(userDocRef, payload, { merge: true });
   } catch (error) {
-    throw new Error(`Firestore Save Error: ${error.message}`);
+    console.error("[Firebase Service] Cloud synchronization failed:", error.message);
+    throw new Error(`Cloud Sync Failed: ${error.message}`);
   }
 };
 
 /**
  * Logs a specific user action to the activityLogs collection.
- * 
- * @param {string} userId - The unique user ID
- * @param {string} action - Descriptive name of the action
- * @param {Object} metadata - Optional additional data
+ * write-only permission should be enforced in security rules.
  */
 export const logActivity = async (userId, action, metadata = {}) => {
-  if (!userId) return;
+  if (!userId || !action) return;
 
   try {
     const logsRef = collection(db, "activityLogs");
@@ -47,8 +57,8 @@ export const logActivity = async (userId, action, metadata = {}) => {
       timestamp: serverTimestamp()
     });
   } catch (error) {
-    // We log to console but don't break the UI for non-critical logging
-    console.warn("Failed to log activity:", error.message);
+    // Non-blocking warning for background logging
+    console.warn("[Analytics] Activity log suppressed:", error.message);
   }
 };
 
@@ -67,6 +77,6 @@ export const loadProgress = async (userId) => {
     }
     return null;
   } catch (error) {
-    throw new Error(`Firestore Load Error: ${error.message}`);
+    throw new Error(`Cloud Load Failed: ${error.message}`);
   }
 };
