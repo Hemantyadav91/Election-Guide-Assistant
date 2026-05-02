@@ -1,0 +1,123 @@
+.target-audience {
+  background-color: var(--bg-color);
+}
+
+.audience-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  margin-top: 3rem;
+}
+
+.audience-card {
+  background: white;
+  padding: 2.5rem;
+  border-radius: 16px;
+  text-align: center;
+  border: 2px solid var(--text-main);
+  transition: transform 0.2s ease;
+  box-shadow: 8px 8px 0px var(--border-color);
+}
+
+.audience-card:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: 12px 12px 0px var(--border-color);
+}
+
+.audience-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1.5rem;
+  background-color: #eff6ff;
+  color: var(--primary-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.audience-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.audience-card h3 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  color: var(--text-main);
+}
+
+.audience-card p {
+  color: var(--text-muted);
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+/* Key Terms Section */
+.key-terms {
+  background-color: var(--bg-color);
+}
+
+.terms-container {
+  background: white;
+  padding: 3rem;
+  border-radius: 20px;
+  border: 2px solid var(--text-main);
+  box-shadow: 10px 10px 0px var(--border-color);
+}
+
+.terms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.term-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background-color: white;
+  border-radius: 12px;
+  border: 2px solid var(--text-main);
+  box-shadow: 4px 4px 0px var(--border-color);
+}
+
+.term-name {
+  font-weight: 800;
+  color: var(--primary-color);
+  font-size: 1.125rem;
+  min-width: 100px;
+}
+
+.term-divider {
+  color: var(--saffron);
+  font-weight: 900;
+}
+
+.term-desc {
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+@media (max-width: 768px) {
+  .terms-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .term-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .term-divider {
+    display: none;
+  }
+  
+  .terms-container {
+    padding: 1.5rem;
+  }
+}

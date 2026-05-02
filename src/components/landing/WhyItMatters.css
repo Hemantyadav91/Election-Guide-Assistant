@@ -1,0 +1,54 @@
+.why-matters {
+  background-color: transparent;
+}
+
+.matters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2.5rem;
+  margin-top: 3rem;
+}
+
+.matter-card {
+  padding: 3rem 2rem;
+  background-color: white;
+  border-radius: 16px;
+  text-align: center;
+  transition: transform 0.2s ease;
+  border: 2px solid var(--text-main);
+  box-shadow: 8px 8px 0px var(--border-color);
+}
+
+.matter-card:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: 12px 12px 0px var(--border-color);
+}
+
+.matter-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1.5rem;
+  background-color: #eff6ff;
+  color: var(--primary-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.matter-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.matter-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 1rem;
+}
+
+.matter-desc {
+  color: var(--text-muted);
+  line-height: 1.6;
+}

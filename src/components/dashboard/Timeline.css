@@ -1,0 +1,152 @@
+.timeline-container {
+  background-color: var(--card-bg);
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  position: relative;
+}
+
+.timeline-track {
+  position: absolute;
+  top: 3.25rem;
+  left: 3rem;
+  right: 3rem;
+  height: 4px;
+  background-color: var(--border-color);
+  z-index: 1;
+}
+
+.timeline-stages {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+
+.timeline-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 80px;
+  background: none;
+  border: none;
+  cursor: default;
+  padding: 0;
+  font-family: inherit;
+}
+
+.timeline-stage.clickable {
+  cursor: pointer;
+}
+
+.timeline-stage.clickable:hover:not(:disabled) .stage-node {
+  border-color: var(--secondary-color);
+  transform: scale(1.1);
+}
+
+.stage-node {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--card-bg);
+  border: 4px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.stage-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: transparent;
+}
+
+.stage-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Status States */
+.timeline-stage.completed .stage-node {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: white;
+}
+
+.timeline-stage.completed .stage-node svg {
+  width: 20px;
+  height: 20px;
+}
+
+.timeline-stage.completed .stage-label {
+  color: var(--text-main);
+}
+
+.timeline-stage.active .stage-node {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2), 0 0 15px rgba(37, 99, 235, 0.4);
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2), 0 0 10px rgba(37, 99, 235, 0.2); }
+  to { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.3), 0 0 20px rgba(37, 99, 235, 0.6); }
+}
+
+.timeline-stage.active .stage-dot {
+  background-color: var(--primary-color);
+}
+
+.timeline-stage.active .stage-label {
+  color: var(--primary-color);
+}
+
+@media (max-width: 600px) {
+  .timeline-container {
+    padding: 1.5rem 0.75rem;
+  }
+
+  .timeline-stages {
+    gap: 0.25rem;
+  }
+
+  .timeline-stage {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .stage-node {
+    width: 34px;
+    height: 34px;
+    border-width: 3px;
+  }
+
+  .timeline-stage.completed .stage-node svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .stage-dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .stage-label {
+    font-size: 0.7rem;
+    word-break: break-word;
+    line-height: 1.2;
+  }
+
+  .timeline-track {
+    left: 1.5rem;
+    right: 1.5rem;
+    top: 2.85rem;
+  }
+}

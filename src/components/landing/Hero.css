@@ -1,0 +1,250 @@
+.hero {
+  padding: 10rem 2rem 6rem;
+  background-color: #ffffff; /* Pure white to match the illustration */
+}
+
+.hero-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+  align-items: center;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.trust-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background-color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 100px;
+  width: fit-content;
+  margin-bottom: 2rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color);
+}
+
+.trust-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--primary-color);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.5; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.hero-title {
+  font-size: 4rem;
+  font-weight: 850;
+  line-height: 1.05;
+  color: var(--text-main);
+  margin-bottom: 2rem;
+  letter-spacing: -0.03em;
+}
+
+.hero-subtitle {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 3rem;
+  max-width: 520px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.hero-btn {
+  padding: 1.125rem 2.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  box-shadow: 0 8px 25px rgba(37, 99, 235, 0.2);
+}
+
+.trust-badges-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.badge-item {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.badge-divider {
+  color: var(--border-color);
+  font-size: 1.25rem;
+}
+
+.hero-visual {
+  position: relative;
+}
+
+.hero-image-container {
+  position: relative;
+  width: 100%;
+}
+
+.hero-main-image {
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  filter: none;
+  background-color: transparent;
+}
+
+.hero-step-preview {
+  position: absolute;
+  top: 15%;
+  right: -2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.preview-card {
+  background: white;
+  border: 2px solid var(--text-main); /* thick black outline like Notion */
+  padding: 0.75rem 1.25rem;
+  border-radius: 12px;
+  box-shadow: 6px 6px 0px var(--border-color); /* hard shadow style */
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  animation: slideInRight 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  opacity: 0;
+}
+
+.preview-card:nth-child(2) { animation-delay: 0.2s; }
+.preview-card:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes slideInRight {
+  from { transform: translateX(30px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.preview-number {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--primary-color);
+  opacity: 0.5;
+}
+
+.preview-text {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+@media (max-width: 1100px) {
+  .hero-container {
+    gap: 3rem;
+  }
+  
+  .hero-title {
+    font-size: 3rem;
+  }
+}
+
+@media (max-width: 992px) {
+  .hero-container {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  
+  .hero-content {
+    align-items: center;
+  }
+  
+  .hero-subtitle {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  .hero-actions {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  .hero-visual {
+    margin-top: 4rem;
+  }
+  
+  .hero-step-preview {
+    right: 0;
+    top: auto;
+    bottom: -2rem;
+    flex-direction: row;
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 7rem 1.25rem 3rem;
+  }
+  
+  .hero-title {
+    font-size: 2.25rem;
+    line-height: 1.2;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    line-height: 1.5;
+    margin-bottom: 2rem;
+  }
+
+  .mobile-only {
+    display: inline;
+  }
+
+  .desktop-only {
+    display: none;
+  }
+  
+  .hero-step-preview {
+    display: none;
+  }
+
+  .hero-actions {
+    width: 100%;
+  }
+
+  .hero-btn {
+    width: 100%;
+    padding: 0.875rem;
+    font-size: 1rem;
+  }
+
+  .trust-line {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+}
+
