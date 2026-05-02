@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import './AssistantModal.css';
 import { mockQuestions } from '../../data/mockData';
+import { trackEvent } from '../../firebase';
+import { logActivity } from '../../services/firebaseService';
 
-const AssistantModal = () => {
+const AssistantModal = ({ userId }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
     { id: 1, type: 'bot', text: "Hi! I'm Sahayak, your AI election guide. Ask me anything about voter registration, ID documents, or polling booths." }
@@ -18,8 +20,13 @@ const AssistantModal = () => {
   useEffect(() => {
     if (isOpen) {
       scrollToBottom();
+      // Google Services Usage: Track Assistant Open
+      if (userId) {
+        trackEvent('open_assistant');
+        logActivity(userId, 'assistant_open');
+      }
     }
-  }, [messages, isTyping, isOpen]);
+  }, [messages, isTyping, isOpen, userId]);
 
   const handleSend = (e) => {
     e.preventDefault();
@@ -27,6 +34,13 @@ const AssistantModal = () => {
 
     const userMessage = { id: Date.now(), type: 'user', text: input };
     setMessages(prev => [...prev, userMessage]);
+    
+    // Google Services Usage: Track Assistant Message
+    if (userId) {
+      trackEvent('assistant_message', { query_length: input.length });
+      logActivity(userId, 'assistant_query', { query: input.substring(0, 100) });
+    }
+
     setInput('');
     setIsTyping(true);
 

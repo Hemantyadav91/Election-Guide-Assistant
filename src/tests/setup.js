@@ -9,10 +9,12 @@ vi.mock('../firebase', () => ({
   },
   db: {},
   loginAnonymously: vi.fn(() => Promise.resolve({ uid: 'test-uid' })),
+  trackEvent: vi.fn(),
 }));
 
 vi.mock('../services/firebaseService', () => ({
   saveProgress: vi.fn(() => Promise.resolve()),
+  logActivity: vi.fn(() => Promise.resolve()),
   loadProgress: vi.fn(() => Promise.resolve({
     activeTopic: 'register',
     currentStepIndex: 0,

@@ -10,8 +10,8 @@ import Flashcards from '../components/dashboard/Flashcards';
 
 import { loadState, saveState, clearState } from '../utils/storage';
 import { mockSteps } from '../data/mockData';
-import { loginAnonymously } from '../firebase';
-import { saveProgress, loadProgress } from '../services/firebaseService';
+import { loginAnonymously, trackEvent } from '../firebase';
+import { saveProgress, loadProgress, logActivity } from '../services/firebaseService';
 
 import './Dashboard.css';
 
@@ -28,7 +28,6 @@ const Dashboard = () => {
 
   /**
    * Initializes Auth and synchronizes cloud data on mount.
-   * Prioritizes Cloud data if available, falling back to LocalStorage.
    */
   useEffect(() => {
     const initializeAppData = async () => {
@@ -36,6 +35,10 @@ const Dashboard = () => {
         const user = await loginAnonymously();
         setUserId(user.uid);
         
+        // Google Services Usage: Track Analytics Event
+        trackEvent('session_start', { uid: user.uid });
+        logActivity(user.uid, 'app_open');
+
         const cloudProgress = await loadProgress(user.uid);
         if (cloudProgress) {
           if (cloudProgress.activeTopic) setActiveTopic(cloudProgress.activeTopic);
@@ -54,15 +57,12 @@ const Dashboard = () => {
   }, []);
 
   /**
-   * Persists progress to both LocalStorage (instant) and Firestore (background).
-   * Debouncing isn't strictly necessary here due to the step-based nature of the UI,
-   * but we track 'saveStatus' to provide visual feedback.
+   * Persists progress and logs activity.
    */
   useEffect(() => {
     if (isInitializing || !userId) return;
 
     const persistProgress = async () => {
-      // Flashcards have their own independent state persistence
       if (activeTopic === 'flashcards') return;
 
       setSaveStatus('saving');
@@ -74,12 +74,10 @@ const Dashboard = () => {
         lastVisitedAt: new Date().toISOString()
       };
 
-      // 1. Local Storage Sync (Synchronous/Instant)
       saveState('topic', activeTopic);
       saveState('stepIndex', currentStepIndex);
       saveState('completedItems', completedItems);
 
-      // 2. Cloud Sync (Asynchronous)
       try {
         await saveProgress(userId, progressData);
         setSaveStatus('saved');
@@ -98,7 +96,13 @@ const Dashboard = () => {
   const handleTopicChange = useCallback((topic) => {
     setActiveTopic(topic);
     setCurrentStepIndex(0);
-  }, []);
+    
+    // Google Services Usage: Log Topic Change
+    if (userId) {
+      logActivity(userId, 'topic_change', { topic });
+      trackEvent('view_topic', { topic_name: topic });
+    }
+  }, [userId]);
 
   const handleReset = useCallback(async () => {
     if (!window.confirm("Are you sure you want to start over? Your progress will be lost.")) return;
@@ -109,6 +113,7 @@ const Dashboard = () => {
     clearState(['topic', 'stepIndex', 'completedItems', 'knownCards']);
     
     if (userId) {
+      logActivity(userId, 'progress_reset');
       try {
         setSaveStatus('saving');
         await saveProgress(userId, {
@@ -129,21 +134,29 @@ const Dashboard = () => {
     if (isRegistered) {
       setActiveTopic('voting');
       setCurrentStepIndex(0);
+      if (userId) logActivity(userId, 'decision_made', { isRegistered: true });
     }
-  }, []);
+  }, [userId]);
 
   const handleToggleItem = useCallback((itemKey) => {
-    setCompletedItems(prev => ({
-      ...prev,
-      [itemKey]: !prev[itemKey]
-    }));
-  }, []);
+    setCompletedItems(prev => {
+      const newState = { ...prev, [itemKey]: !prev[itemKey] };
+      // Google Services Usage: Log Step Completion
+      if (userId && !prev[itemKey]) {
+        logActivity(userId, 'item_complete', { itemKey });
+        trackEvent('step_completion', { step_id: itemKey });
+      }
+      return newState;
+    });
+  }, [userId]);
 
   const handleNextStep = useCallback(() => {
     if (currentStepIndex < mockSteps[activeTopic]?.length - 1) {
-      setCurrentStepIndex(prev => prev + 1);
+      const nextIndex = currentStepIndex + 1;
+      setCurrentStepIndex(nextIndex);
+      if (userId) logActivity(userId, 'next_step', { topic: activeTopic, step: nextIndex });
     }
-  }, [currentStepIndex, activeTopic]);
+  }, [currentStepIndex, activeTopic, userId]);
 
   const handlePrevStep = useCallback(() => {
     if (currentStepIndex > 0) {
@@ -179,6 +192,12 @@ const Dashboard = () => {
               <div>
                 <h1 className="dashboard-title">Indian Election Guide</h1>
                 <p className="dashboard-subtitle">A step-by-step assistant for the democratic process</p>
+                {userId && (
+                  <div className="user-badge" aria-label="Authenticated Session">
+                    <span className="badge-dot"></span>
+                    Session Active: {userId.substring(0, 8)}...
+                  </div>
+                )}
               </div>
               <div className="header-actions">
                 {saveStatus === 'saving' && <span className="save-indicator saving">Saving...</span>}
@@ -235,7 +254,7 @@ const Dashboard = () => {
         </div>
       )}
 
-      <AssistantModal />
+      <AssistantModal userId={userId} />
     </div>
   );
 };

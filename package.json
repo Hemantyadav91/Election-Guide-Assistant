@@ -1,7 +1,9 @@
 {
   "name": "election-guide-assistant",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "An interactive, AI-powered election guide assistant for Indian voters.",
+  "author": "Hemant Yadav",
   "type": "module",
   "scripts": {
     "dev": "vite",
